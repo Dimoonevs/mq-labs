@@ -1,0 +1,11 @@
+syntax = "proto3";
+package order.v1;
+
+option go_package = "example.com/mq-lab/shared/pb;pb";
+
+message Order {
+  string id = 1;
+  string user_id = 2;
+  int64  amount_cents = 3;
+  int64  created_unix = 4;
+}

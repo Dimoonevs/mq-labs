@@ -1,0 +1,32 @@
+# Binaries for programs and plugins
+/bin/
+/build/
+/out/
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Go
+/vendor/
+Godeps/
+*.log
+
+# IDEs and editors
+.idea/
+.vscode/
+*.swp
+
+# OS files
+.DS_Store
+
+# Environment
+.env
+
+# Docker / compose override
+docker-compose.override.yml
+
+# Ignore generated editor temp files
+*.tmp

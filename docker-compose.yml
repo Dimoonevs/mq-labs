@@ -1,0 +1,61 @@
+version: "3.9"
+
+services:
+  redpanda:
+    image: docker.redpanda.com/vectorized/redpanda:v24.2.10
+    command:
+      - redpanda start
+      - --overprovisioned
+      - --smp=1
+      - --memory=1G
+      - --reserve-memory=0M
+      - --node-id=0
+      - --check=false
+      - --kafka-addr=PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr=PLAINTEXT://redpanda:9092
+    ports:
+      - "9092:9092"
+      - "9644:9644"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  api-producer:
+    build:
+      context: .
+      dockerfile: services/api-producer/Dockerfile
+    environment:
+      KAFKA_BROKERS: redpanda:9092
+      KAFKA_TOPIC: orders
+      RABBIT_URL: amqp://guest:guest@rabbitmq:5672/
+      RABBIT_EXCHANGE: orders.fanout
+      RABBIT_KIND: fanout
+    depends_on: [redpanda, rabbitmq]
+    ports:
+      - "8080:8080"
+
+  worker-kafka:
+    build:
+      context: .
+      dockerfile: services/worker-kafka/Dockerfile
+    environment:
+      KAFKA_BROKERS: redpanda:9092
+      KAFKA_TOPIC: orders
+      KAFKA_GROUP: orders-consumer
+    depends_on: [redpanda]
+
+  worker-rabbit:
+    build:
+      context: .
+      dockerfile: services/worker-rabbit/Dockerfile
+    environment:
+      RABBIT_URL: amqp://guest:guest@rabbitmq:5672/
+      RABBIT_QUEUE: orders.q
+      RABBIT_BIND_EXCHANGE: orders.fanout
+    depends_on: [rabbitmq]
